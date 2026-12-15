@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My claims · Expense claims{% endblock %}
+{% block content %}
+<h1>My claims</h1>
+{% if notice %}<div class="notice" data-testid="notice">{{ notice }}</div>{% endif %}
+<div class="card">
+  Total approved: <span class="total" data-testid="approved-total" data-value="₹{{ total }}">…</span>
+</div>
+<form method="get" action="/claims" class="row" data-testid="filter-form">
+  <div>
+    <label for="status-filter">Status</label>
+    <select id="status-filter" name="status" data-testid="status-filter">
+      <option value="">All</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}
+    </select>
+  </div>
+  <div><button type="submit" data-testid="apply-filter">Apply</button></div>
+</form>
+<p></p>
+{% if rows %}
+<table data-testid="claims-table">
+  <thead><tr><th>Claim</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for c in rows %}
+    <tr data-testid="claim-row" data-claim-id="{{ c.id }}">
+      <td><a href="/claims/{{ c.id }}" data-testid="claim-link">{{ c.id }}</a></td>
+      <td>{{ c.category }}</td>
+      <td data-testid="claim-amount">₹{{ "%.2f"|format(c.amount) }}</td>
+      <td class="status" data-testid="claim-status">{{ c.status }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p data-testid="empty-state">No claims{% if status %} with status {{ status }}{% endif %}.</p>
+{% endif %}
+<script>
+  // Reveal the total after a short fade-in delay (the delay varies a little from load to load).
+  const total = document.querySelector('[data-testid="approved-total"]');
+  setTimeout(() => { total.textContent = total.dataset.value; }, 100 + Math.floor(Math.random() * 600));
+</script>
+{% endblock %}

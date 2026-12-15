@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in · Expense claims{% endblock %}
+{% block content %}
+<h1>Choose a demo user</h1>
+<p>This is a demo app with sample data. There are no passwords.</p>
+<div class="card">
+  {% for username, info in users.items() %}
+  <form method="post" action="/login" style="display:inline">
+    <input type="hidden" name="username" value="{{ username }}">
+    <button type="submit" data-testid="login-{{ username }}">{{ info.name }}</button>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

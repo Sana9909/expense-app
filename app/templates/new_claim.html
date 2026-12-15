@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}New claim · Expense claims{% endblock %}
+{% block content %}
+<h1>New claim</h1>
+{% if error %}<div class="error" data-testid="form-error" data-field="{{ error.field or '' }}">{{ error.message }}</div>{% endif %}
+<form method="post" action="/claims/new" class="card" data-testid="claim-form">
+  <label for="amount">Amount (₹)</label>
+  <input id="amount" name="amount" inputmode="decimal" value="{{ form.amount or '' }}" data-testid="amount-input">
+  <label for="category">Category</label>
+  <select id="category" name="category" data-testid="category-select">
+    {% for c in categories %}<option value="{{ c }}" {% if c == form.category %}selected{% endif %}>{{ c|capitalize }}</option>{% endfor %}
+  </select>
+  <label for="description">Description (at least 10 characters)</label>
+  <textarea id="description" name="description" rows="3" data-testid="description-input">{{ form.description or '' }}</textarea>
+  <label for="receipt_ref">Receipt reference (needed above ₹500)</label>
+  <input id="receipt_ref" name="receipt_ref" value="{{ form.receipt_ref or '' }}" placeholder="e.g. RCPT-2041" data-testid="receipt-input">
+  <button type="submit" name="action" value="draft" class="secondary" data-testid="save-draft-btn">Save draft</button>
+  <button type="submit" name="action" value="submit" id="submit-claim-btn" data-testid="submit-claim-btn">Submit claim</button>
+</form>
+{% endblock %}

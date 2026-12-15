@@ -1,0 +1,6 @@
+tests/
+reports/
+.github/
+.venv/
+*.md
+!README.md

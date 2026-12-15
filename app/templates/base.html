@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Expense claims{% endblock %}</title>
+  <style>
+    :root { --ink: #1d2a33; --muted: #5d6b75; --line: #d9e0e5; --brand: #0f6e5c; --bad: #b3261e; --bg: #f5f7f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 Georgia, "Times New Roman", serif; color: var(--ink); background: var(--bg); }
+    header { display: flex; gap: 1rem; align-items: center; padding: .75rem 1.5rem; background: var(--brand); color: #fff; }
+    header a { color: #fff; }
+    header .who { margin-left: auto; }
+    main { max-width: 860px; margin: 1.5rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    label { display: block; margin: .75rem 0 .25rem; font-weight: bold; }
+    input, select, textarea { width: 100%; padding: .5rem; font: inherit; border: 1px solid var(--line); border-radius: 6px; }
+    button { padding: .5rem 1rem; font: inherit; border: 0; border-radius: 6px; background: var(--brand); color: #fff; cursor: pointer; margin-top: .75rem; }
+    button.secondary { background: #fff; color: var(--brand); border: 1px solid var(--brand); }
+    button.danger { background: var(--bad); }
+    .notice { padding: .6rem .9rem; border-radius: 6px; background: #e3f3ee; margin-bottom: 1rem; }
+    .error { padding: .6rem .9rem; border-radius: 6px; background: #fbe9e7; color: var(--bad); margin-bottom: 1rem; }
+    .status { text-transform: capitalize; font-weight: bold; }
+    .total { font-size: 1.4rem; font-weight: bold; }
+    .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: end; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Expense claims</strong>
+    {% if user %}
+      <a href="/claims" data-testid="nav-my-claims">My claims</a>
+      <a href="/claims/new" data-testid="nav-new-claim">New claim</a>
+      {% if role == "manager" %}<a href="/approvals" data-testid="nav-approvals">Approvals</a>{% endif %}
+      <span class="who" data-testid="current-user">{{ users[user].name }}</span>
+      <a href="/logout" data-testid="logout">Log out</a>
+    {% endif %}
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

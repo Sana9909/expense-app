@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ claim.id }} · Expense claims{% endblock %}
+{% block content %}
+<h1>Claim <span data-testid="claim-id">{{ claim.id }}</span></h1>
+{% if notice %}<div class="notice" data-testid="notice">{{ notice }}</div>{% endif %}
+{% if error %}<div class="error" data-testid="action-error">{{ error }}</div>{% endif %}
+<div class="card">
+  <p>Status: <span class="status" data-testid="claim-status">{{ claim.status }}</span></p>
+  <p>Amount: <span data-testid="claim-amount">₹{{ "%.2f"|format(claim.amount) }}</span></p>
+  <p>Category: <span data-testid="claim-category">{{ claim.category }}</span></p>
+  <p>Description: <span data-testid="claim-description">{{ claim.description }}</span></p>
+  <p>Receipt: <span data-testid="claim-receipt">{{ claim.receipt_ref or "none" }}</span></p>
+  <p>Submitted by: <span data-testid="claim-owner">{{ users[claim.owner].name }}</span></p>
+  {% if claim.status == "rejected" %}<p>Reason: <span data-testid="reject-reason">{{ claim.reject_reason or "(none given)" }}</span></p>{% endif %}
+</div>
+{% if claim.status == "draft" and claim.owner == user %}
+<form method="post" action="/claims/{{ claim.id }}/submit">
+  <button type="submit" data-testid="submit-draft-btn">Submit for approval</button>
+</form>
+{% endif %}
+{% if claim.status == "submitted" and role == "manager" and claim.owner != user %}
+<div class="card">
+  <form method="post" action="/claims/{{ claim.id }}/approve">
+    <button type="submit" data-testid="approve-btn">Approve</button>
+  </form>
+  <form method="post" action="/claims/{{ claim.id }}/reject">
+    <label for="reason">Reason for rejecting</label>
+    <textarea id="reason" name="reason" rows="2" data-testid="reject-reason-input"></textarea>
+    <button type="submit" class="danger" data-testid="reject-btn">Reject</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

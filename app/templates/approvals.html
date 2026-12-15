@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Approvals · Expense claims{% endblock %}
+{% block content %}
+<h1>Waiting for your decision</h1>
+{% if role != "manager" %}
+<p data-testid="not-a-manager">Only managers approve claims.</p>
+{% elif rows %}
+<table data-testid="approvals-table">
+  <thead><tr><th>Claim</th><th>From</th><th>Category</th><th>Amount</th></tr></thead>
+  <tbody>
+  {% for c in rows %}
+    <tr data-testid="approval-row" data-claim-id="{{ c.id }}">
+      <td><a href="/claims/{{ c.id }}">{{ c.id }}</a></td>
+      <td>{{ users[c.owner].name }}</td>
+      <td>{{ c.category }}</td>
+      <td>₹{{ "%.2f"|format(c.amount) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p data-testid="empty-state">Nothing is waiting for you.</p>
+{% endif %}
+{% endblock %}

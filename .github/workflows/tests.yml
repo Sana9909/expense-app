@@ -1,0 +1,80 @@
+# Unit + API tests on every push and pull request (in-process, no server needed).
+# Browser tests run against the deployed Vercel app named by the repository variable BASE_URL.
+# JUnit XML is uploaded as artifacts named reports-*, which QAForge reads for test results and failure sorting.
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      expose_planted:
+        description: "Let tests for planted defects fail for real (EXPOSE_PLANTED=1)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EXPOSE_PLANTED: ${{ inputs.expose_planted && '1' || '' }}
+
+jobs:
+  unit-api:
+    name: unit and API tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Unit tests
+        run: pytest tests/unit --junitxml=reports/junit-unit.xml
+      - name: API and smoke tests (in-process)
+        if: always()
+        run: pytest tests/api tests/test_smoke.py --junitxml=reports/junit-api.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-unit-api
+          path: reports
+          retention-days: 7
+
+  ui:
+    name: browser tests (deployed app)
+    runs-on: ubuntu-latest
+    if: ${{ vars.BASE_URL != '' }}
+    env:
+      BASE_URL: ${{ vars.BASE_URL }}
+      RESET_TOKEN: ${{ secrets.RESET_TOKEN }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      QAFORGE_DOM_DIR: reports/dom
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Wait for the app
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS -H "x-vercel-protection-bypass: ${VERCEL_AUTOMATION_BYPASS_SECRET}" "$BASE_URL/api/health" && exit 0
+            sleep 5
+          done
+          echo "The app at BASE_URL did not answer /api/health" && exit 1
+      - name: Browser tests and generated tests
+        run: pytest tests/ui tests/generated --browser chromium --junitxml=reports/junit-ui.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-ui
+          path: reports
+          retention-days: 7
